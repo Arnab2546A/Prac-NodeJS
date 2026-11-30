@@ -1,6 +1,6 @@
 const multer=require('multer')
 
-const storage=multer.diskStorage({
+const storageForDisk=multer.diskStorage({
     destination:(req,file,cb)=>{
         cb(null,"uploads/");
     },
@@ -9,4 +9,8 @@ const storage=multer.diskStorage({
     }
 })
 
-const upload=multer({storage})
+const storageForRAM=multer.memoryStorage();
+
+const upload=multer({storage:storageForRAM})
+
+module.exports=upload
