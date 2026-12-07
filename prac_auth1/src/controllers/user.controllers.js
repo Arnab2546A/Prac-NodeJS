@@ -1,5 +1,6 @@
 import userModel from '../models/user.model.js'
 import jwt from 'jsonwebtoken'
+import bcrypt from 'bcryptjs'
 const createUserController=async (req,res)=>{
     const {name,email,password}=req.body;
     
@@ -11,7 +12,7 @@ const createUserController=async (req,res)=>{
         const user=await userModel.create({
             name,
             email,
-            password,
+            password:await bcrypt.hash(password, 10)
         })
 
         const token=jwt.sign({
