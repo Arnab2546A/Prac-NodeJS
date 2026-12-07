@@ -6,18 +6,18 @@ const getToken=async (req,res,next)=>{
     if(!token){
         return res.status(401).send("token not found")
     }
-    const tokenData=jwt.decode(token);
     try{
+        const tokenData=jwt.verify(token,process.env.JWT_SECRET);
+    
         const user=await userModel.findById(tokenData.id)
-    if(!user){
-        return res.status(401).send("user not found")
-    }
     req.user=user;
     next()
+    
     }
     catch(err){
-        return res.status(500).send("internal server error")
+        return res.status(401).send(err)
     }
+    
 
 }
 
