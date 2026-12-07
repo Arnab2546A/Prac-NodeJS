@@ -1,7 +1,5 @@
 import userModel from '../models/user.model.js'
 import jwt from 'jsonwebtoken'
-
-
 const createUserController=async (req,res)=>{
     const {name,email,password}=req.body;
     
@@ -44,24 +42,11 @@ const getUserController=async (req,res)=>{
 }
 
 const getSpecificUserController=async (req,res)=>{
-    const token=req.headers.authorization;
-    if(!token){
-        return res.status(400).send("no token sent from client")
-    }
-    const data=jwt.decode(token)
-    try{
-        const user=await userModel.findById(data.id)
-        if(!user){
-            return res.status(400).send("no user with this token exists")
-        }
-        res.status(200).json({
-            message:"user is found",
-            user
-        })
-    }
-    catch(err){
-        res.status(500).send(err)
-    }
+    const user=req.user;
+    return res.status(200).json({
+        message:"user found successfully",
+        user
+    })
 }
 
 export {createUserController,getUserController,getSpecificUserController}
