@@ -50,4 +50,33 @@ const getSpecificUserController=async (req,res)=>{
     })
 }
 
-export {createUserController,getUserController,getSpecificUserController}
+const loginController=async (req,res)=>{
+    const {email,password}=req.body;
+    try{
+        const user=await userModel.findOne({email})
+        console.log("A")
+        if(!user) return res.status(400).send("invalid email")
+        const isValidPassword=await bcrypt.compare(password,user.password)
+    console.log("B")
+        if(!isValidPassword){
+            return res.status(401).json({
+                message:"invalid email or password"
+            })
+        }
+        console.log("C")
+        const token=jwt.sign({
+        id:user._id
+    },process.env.JWT_SECRET)
+
+    return res.status(200).json({
+            message:"user logged in successfully",
+            user,
+            token
+        })
+    }
+    catch(err){
+        return res.status(500).send("Internal server error")
+    }
+}
+
+export {createUserController,getUserController,getSpecificUserController,loginController}
