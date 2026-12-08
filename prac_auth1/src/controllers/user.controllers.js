@@ -1,6 +1,8 @@
 import userModel from '../models/user.model.js'
 import jwt from 'jsonwebtoken'
 import bcrypt from 'bcryptjs'
+
+//function for sign up and creating token
 const createUserController=async (req,res)=>{
     const {name,email,password}=req.body;
     
@@ -29,6 +31,8 @@ const createUserController=async (req,res)=>{
     }
 }
 
+
+//creating function to get all users
 const getUserController=async (req,res)=>{
     try{
         const users=await userModel.find();
@@ -42,6 +46,7 @@ const getUserController=async (req,res)=>{
     }
 }
 
+//creating function to get users according to token
 const getSpecificUserController=async (req,res)=>{
     const user=req.user;
     return res.status(200).json({
@@ -50,20 +55,18 @@ const getSpecificUserController=async (req,res)=>{
     })
 }
 
+//function for login and creating token
 const loginController=async (req,res)=>{
     const {email,password}=req.body;
     try{
         const user=await userModel.findOne({email})
-        console.log("A")
         if(!user) return res.status(400).send("invalid email")
         const isValidPassword=await bcrypt.compare(password,user.password)
-    console.log("B")
         if(!isValidPassword){
             return res.status(401).json({
                 message:"invalid email or password"
             })
         }
-        console.log("C")
         const token=jwt.sign({
         id:user._id
     },process.env.JWT_SECRET)
